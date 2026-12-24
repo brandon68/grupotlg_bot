@@ -127,6 +127,26 @@ CATALOGO_PUBLICIDAD = [
             '👥 <b>Únete a nuestro grupo:</b> <a href="https://t.me/+kIN_CgyaWP5lZDUx">Haz clic aquí para unirte</a>\n\n'
             "📩 <i>¡busco comis, se acepta trato con admin!</i>"
         )
+    },
+    {
+        "hora": (11, 40),  # Ajusta la hora si deseas otro horario diario
+        "imagen": None,
+        "texto": (
+            "🚀 <b>¡CONOCE NUESTROS BOTS OFICIALES!</b> 🚀\n"
+            "━━━━━━━━━━━━━━━━━━\n\n"
+            "🎁 <i>¡Todos incluyen CRÉDITOS GRATIS en tu primer registro!</i>\n\n"
+            "💳 <b>@PerezCheckVIP33_bot</b>\n"
+            "└ Check de tarjetas rápido y confiable.\n\n"
+            "🛡️ <b>@TRATOS_PER33Z_bot</b>\n"
+            "└ Tratos seguros sin estafas con mediación.\n\n"
+            "🧹 <b>@filtro_carbon_bot</b>\n"
+            "└ Filtra tus tarjetas fácilmente.\n\n"
+            "📩 <b>@Spamper33z_bot</b>\n"
+            "└ Spam SMS y mail disponible 24/7.\n\n"
+            "━━━━━━━━━━━━━━━━━━\n"
+            "✨ Pruébalos hoy y aprovecha tus créditos de bienvenida.\n"
+            "📲 <b>Atención Directa:</b> @juanper33z"
+        )
     }
 ]
 
@@ -523,6 +543,11 @@ async def bienvenida(
             "🔴 Todos pueden realizar ventas de sus productos a excepción de: \n"
             "- accesos, bot spam y cuentas steming \n"
             "💬 Convive respetuosamente con los demás miembros.\n\n"
+            "🤖 <b>Bots oficiales</b> (¡créditos gratis al registrarte!):\n"
+            "💳 @PerezCheckVIP33_bot | Check de tarjetas\n"
+            "🛡️ @TRATOS_PER33Z_bot | Tratos seguros\n"
+            "🧹 @filtro_carbon_bot | Filtra tus tarjetas\n"
+            "📩 @Spamper33z_bot | Spam SMS y mail\n\n"
             f"👥 Ahora somos <b>{await context.bot.get_chat_member_count(chat.id)}</b> miembros.\n\n"
             "━━━━━━━━━━━━━━━━━━\n"
             '🤖 Bot de <a href="https://t.me/juanper33z">'
