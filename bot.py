@@ -44,6 +44,22 @@ ALLOWED_CHAT_ID = (
     else None
 )
 
+# Bot de tratos para menciones y alertas
+TRATOS_BOT_USERNAME = "@TRATOS_PER33Z_BOT"
+
+# Cooldown de alerta de venta por usuario (segundos) para evitar spam
+ALERTA_VENTA_COOLDOWN = 180
+ultima_alerta_venta: dict[int, float] = {}
+
+PATRON_VENTA = re.compile(
+    r"\b("
+    r"vendo|venta|vendiendo|se\s+vende|compro|busco|remato|ofrezco|"
+    r"disponible|precio|cotizo|trato\s+serio|info\s+dm|mp|inbox|"
+    r"transferencia|spei|dep[oó]sito|env[ií]o\s+inmediato"
+    r")\b",
+    re.IGNORECASE,
+)
+
 # Configura tu zona horaria
 ZONA_HORARIA = pytz.timezone("America/Mexico_City")
 
@@ -502,7 +518,8 @@ async def bienvenida(
             "Esperamos que disfrutes tu estancia y participes "
             "con respeto en la comunidad.\n\n"
             "📌 Revisa las reglas del grupo.\n"
-            "🔴 Evita estafas y realiza tratos con admin @juanper33z.\n"
+            f"🔴 Evita estafas y realiza tratos con admin @juanper33z usando {TRATOS_BOT_USERNAME}.\n"
+            f"🛡️ <b>Para comprar o vender con seguridad, regístrate en {TRATOS_BOT_USERNAME}</b>.\n"
             "🔴 Todos pueden realizar ventas de sus productos a excepción de: \n"
             "- accesos, bot spam y cuentas steming \n"
             "💬 Convive respetuosamente con los demás miembros.\n\n"
@@ -517,6 +534,46 @@ async def bienvenida(
             parse_mode=ParseMode.HTML,
             disable_web_page_preview=True,
         )
+
+
+async def alerta_venta(
+    update: Update,
+    context: ContextTypes.DEFAULT_TYPE,
+) -> None:
+    mensaje = update.effective_message
+    usuario = update.effective_user
+    chat = update.effective_chat
+
+    if mensaje is None or usuario is None or chat is None:
+        return
+
+    if usuario.is_bot:
+        return
+
+    if chat.type not in {ChatType.GROUP, ChatType.SUPERGROUP}:
+        return
+
+    if ALLOWED_CHAT_ID is not None and chat.id != ALLOWED_CHAT_ID:
+        return
+
+    texto = mensaje.text or mensaje.caption or ""
+    if not texto or not PATRON_VENTA.search(texto):
+        return
+
+    ahora = time.monotonic()
+    if ahora - ultima_alerta_venta.get(usuario.id, 0) < ALERTA_VENTA_COOLDOWN:
+        return
+
+    ultima_alerta_venta[usuario.id] = ahora
+
+    await mensaje.reply_text(
+        "⚠️ <b>¡EVITA ESTAFAS!</b>\n\n"
+        f"Si vas a comprar o vender, realiza el trato usando el bot oficial "
+        f"<b>{TRATOS_BOT_USERNAME}</b> con mediación de @juanper33z.\n"
+        "No envíes dinero ni productos sin respaldo del admin.",
+        parse_mode=ParseMode.HTML,
+        disable_web_page_preview=True,
+    )
 
 
 # ============================================================
@@ -539,6 +596,12 @@ def main() -> None:
         MessageHandler(
             filters.StatusUpdate.NEW_CHAT_MEMBERS,
             bienvenida,
+        )
+    )
+    application.add_handler(
+        MessageHandler(
+            (filters.TEXT | filters.CAPTION) & ~filters.COMMAND,
+            alerta_venta,
         )
     )
 
